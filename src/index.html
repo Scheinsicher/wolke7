@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Wolke 7</title>
+    <meta name="description" content="Turn any sound into a cloudy beat, right in your browser." />
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="sea" aria-hidden="true"></canvas>
+      <div class="win">
+        <div class="titlebar">wolke7.exe<span>one sound, one track</span></div>
+        <div class="inner head" style="padding: 8px 6px 6px">
+          <div class="name">Wolke <b>7</b></div>
+          <div class="startwith">
+            <span class="hint">Start with</span>
+            <div class="seg" role="group" aria-label="Sound">
+              <button data-q="voice1916" class="on">1916 record</button
+              ><button data-q="piano">Piano loop</button>
+            </div>
+          </div>
+          <div class="seg" id="look" role="group" aria-label="Look">
+            <button data-l="normal">Normal</button><button data-l="swag">Swag mode</button>
+          </div>
+          <div class="big">
+            <button id="mic"><b>Record your voice</b><small>sing, hum or knock on the table</small></button
+            ><button id="load"><b>Load any song</b><small>or drop a file anywhere</small></button>
+          </div>
+          <input id="fileinput" type="file" accept="audio/*,video/*,.json,application/json" hidden />
+        </div>
+      </div>
+      <div id="screen">
+        <canvas id="logo" role="img" aria-label="Wolke 7"></canvas><canvas id="timeline"></canvas
+        ><img id="helios" alt="" src="data:image/webp;base64,%%HELIOS%%" />
+        <div id="message" class="win">
+          <div class="titlebar">message</div>
+          <div id="msg" aria-live="polite">Waking up</div>
+        </div>
+      </div>
+      <div id="picker" class="win" hidden>
+        <div class="titlebar">your song</div>
+        <div class="inner" style="padding: 8px">
+          <canvas id="wave" role="slider" tabindex="0" aria-label="Part of the song"></canvas>
+          <div class="hint">Drag the window to use another part of the song</div>
+        </div>
+      </div>
+      <div class="middle">
+        <div class="win">
+          <div class="titlebar">pads</div>
+          <div class="inner" id="pads"></div>
+        </div>
+        <div class="win">
+          <div class="titlebar">feelings</div>
+          <div class="inner">
+            <div class="knobgrid" id="knobs"></div>
+            <div class="holds">
+              <button data-f="water">Underwater<small>hold</small></button
+              ><button data-f="stutter">Stutter<small>hold</small></button
+              ><button data-f="ghost">Reverse<small>hold + pads</small></button
+              ><button data-f="tape">Tape stop<small>hold</small></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="win">
+          <div class="titlebar">player</div>
+          <div class="inner">
+            <div class="row">
+              <button id="play">Play</button>
+              <div class="seg" id="mode" role="group" aria-label="Play mode">
+                <button data-m="0" class="on" style="height: 40px">Loop</button
+                ><button data-m="1" style="height: 40px">Song</button>
+              </div>
+              <button id="rec">Record pads</button><button id="dice">Roll the dice</button
+              ><button id="undo">Undo</button><button id="clear">Clear</button>
+              <button id="share" style="margin-left: auto">Share</button>
+            </div>
+            <div id="songpanel" hidden style="margin-top: 12px">
+              <div id="blocks"></div>
+              <div class="row" style="margin-top: 6px">
+                <button id="build" style="background: linear-gradient(90deg, #ffe15e, #ffb0d9)">
+                  Build it for me</button
+                ><button id="addblock">Add block</button><span class="hint" id="songlength"></span>
+                <div class="row" id="blockedit" style="margin-left: auto"></div>
+              </div>
+            </div>
+            <div class="row" id="scenerow" hidden>
+              <span class="hint">Edit one part</span>
+              <div class="seg" id="scenes" role="group" aria-label="Scenes"></div>
+            </div>
+          </div>
+        </div>
+        <div class="win">
+          <div class="titlebar">drums</div>
+          <div class="inner">
+            <div class="drumrow">
+              <button id="drumson" class="on">Drums on</button>
+              <div class="seg" id="grooves" role="group" aria-label="Groove"></div>
+              <label class="slider">Busy<input id="busy" type="range" min="0" max="1" step=".01" /></label
+              ><button id="protoggle" style="margin-left: auto" aria-expanded="false">Pro view</button>
+            </div>
+            <div id="proview" hidden>
+              <div class="prorow">
+                Kit
+                <div class="seg" id="kits" role="group" aria-label="Drum kit">
+                  <button data-k="2">Tape</button><button data-k="0">Dusty</button><button data-k="1">From this sound</button>
+                </div>
+                <label class="slider">808<input id="bass" type="range" min="0" max="1" step=".01" /></label>
+              </div>
+              <div class="prorow">
+                Mood
+                <div class="seg" id="moods"></div>
+                <span class="hint"
+                  >Click a step: hit, then hat roll, then off. The 808 follows your chords.</span
+                >
+              </div>
+              <div class="grid" id="stepgrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="footer">
+        <button id="newbeat">New beat</button><button id="back" hidden>Back to last beat</button
+        ><button id="feedback">Feedback</button>
+      </div>
+      <div>
+        <dialog id="sharebox" class="win" aria-labelledby="sharetitle">
+          <div class="titlebar">
+            <b id="sharetitle">Share your beat</b><button class="close" aria-label="Close">×</button>
+          </div>
+          <div class="inner">
+            <canvas id="clipcanvas" width="720" height="1280" hidden></canvas
+            ><video id="clipvideo" controls playsinline loop hidden></video>
+            <div class="ways">
+              <button id="savevideo">
+                <b>Save a video</b
+                ><small>One round of your beat, upright, for TikTok or Shorts</small></button
+              ><button id="savesound"><b>Save the sound</b><small></small></button
+              ><button id="copylink"><b>Copy a link</b><small></small></button
+              ><button id="saveproject">
+                <b>Save the project</b><small>To keep building later. Open it with “Load any song”.</small>
+              </button>
+            </div>
+            <p class="status" id="sharestatus" aria-live="polite"></p>
+          </div>
+        </dialog>
+        <dialog id="feedbackbox" class="win" aria-labelledby="feedbacktitle">
+          <div class="titlebar">
+            <b id="feedbacktitle">Be honest</b><button class="close" aria-label="Close">×</button>
+          </div>
+          <div class="inner">
+            <label for="feedbacktext">What’s missing? What’s annoying? What sounds wrong?</label
+            ><textarea id="feedbacktext" rows="5" maxlength="4000"></textarea>
+            <div class="row" id="feedbackways"></div>
+            <p class="status" id="feedbackstatus" aria-live="polite"></p>
+          </div>
+        </dialog>
+      </div>
+    </main>
+    <script>
+      /* ENGINE */
+    </script>
+    <script>
+      /* UI */
+    </script>
+  </body>
+</html>

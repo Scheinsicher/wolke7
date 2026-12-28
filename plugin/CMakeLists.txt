@@ -1,0 +1,25 @@
+# Wolke 7 as a real plugin: one CLAP core, wrapped as Audio Unit (Logic, GarageBand) and VST3 (FL Studio, Ableton, Cubase, Reaper).
+cmake_minimum_required(VERSION 3.21)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 11.0 CACHE STRING "")
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
+if (NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+project(wolke7 VERSION 0.1.0 LANGUAGES C CXX OBJC OBJCXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CLAP_WRAPPER_DOWNLOAD_DEPENDENCIES TRUE)
+set(CLAP_WRAPPER_DONT_ADD_TARGETS TRUE)
+include(FetchContent)
+FetchContent_Declare(clap-wrapper GIT_REPOSITORY https://github.com/free-audio/clap-wrapper.git GIT_TAG c3a2531a5e66572b4246fc64271e2103d0de37bb)
+FetchContent_MakeAvailable(clap-wrapper)
+add_library(wolke7-impl STATIC src/plugin.mm)
+# The window is the page from the folder above: run "node build.mjs" there first
+set(WOLKE7_PAGE ${CMAKE_SOURCE_DIR}/.. CACHE PATH "Folder of the web version")
+target_compile_options(wolke7-impl PRIVATE -fobjc-arc -ffast-math -Wno-c23-extensions --embed-dir=${CMAKE_SOURCE_DIR}/ui --embed-dir=${WOLKE7_PAGE}/docs --embed-dir=${WOLKE7_PAGE}/assets)
+target_compile_definitions(wolke7-impl PRIVATE W7_VERSION="${PROJECT_VERSION}")
+set_source_files_properties(src/plugin.mm PROPERTIES OBJECT_DEPENDS "${WOLKE7_PAGE}/docs/index.html;${CMAKE_SOURCE_DIR}/ui/plugin.js;${CMAKE_SOURCE_DIR}/ui/plugin.css;${CMAKE_SOURCE_DIR}/src/engine.hpp;${CMAKE_SOURCE_DIR}/src/dsp.hpp")
+target_link_libraries(wolke7-impl PUBLIC clap clap-wrapper-extensions "-framework WebKit" "-framework Cocoa" "-framework UniformTypeIdentifiers")
+make_clapfirst_plugins(TARGET_NAME wolke7 IMPL_TARGET wolke7-impl OUTPUT_NAME "Wolke 7" ENTRY_SOURCE src/entry.cpp
+  BUNDLE_IDENTIFIER "com.scheinsicher.wolke7" BUNDLE_VERSION ${PROJECT_VERSION} COPY_AFTER_BUILD FALSE PLUGIN_FORMATS CLAP VST3 AUV2
+  ASSET_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out AUV2_MANUFACTURER_NAME "Scheinsicher" AUV2_MANUFACTURER_CODE "Schn" AUV2_SUBTYPE_CODE "Wlk7" AUV2_INSTRUMENT_TYPE "aumu")

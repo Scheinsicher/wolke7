@@ -1,0 +1,19 @@
+/* The page as one wide window, so nothing has to scroll inside a DAW. The host side scales it to the window width. */
+html { background: #0a4f9e; }
+#app { max-width: none; min-height: 100vh; box-sizing: border-box; display: grid; grid-template-columns: 600px minmax(0, 1fr); grid-template-rows: auto minmax(300px, 1fr) auto auto auto; column-gap: 16px; align-content: start; }
+#app > .win:first-of-type { grid-area: 1 / 1; }
+#app > #screen { grid-area: 2 / 1; height: auto; min-height: 320px; }
+#app > .middle { grid-area: 1 / 2 / 3 / 3; }
+#app > #picker { grid-area: 3 / 1 / 4 / 3; margin: 14px 0 0; }
+#app > .stack { grid-area: 4 / 1 / 5 / 3; grid-template-columns: 600px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+#app > #footer { grid-area: 5 / 1 / 6 / 3; }
+#helios { height: 310px; left: -6px; }
+#logo { left: 34%; transform-origin: 0 0; zoom: 0.86; }
+#message { left: 36%; width: 58%; top: auto; bottom: 74px; }
+#sync { min-width: 126px; font-variant-numeric: tabular-nums; }
+.stack .row { flex-wrap: wrap; }
+.middle > .win { display: flex; flex-direction: column; }
+#app .middle .inner { flex: 1; }
+#pads { grid-template-rows: repeat(4, auto minmax(68px, 1fr)); }
+#app .pad { height: auto; }
+.knobgrid { flex: 1; align-content: space-evenly; }
